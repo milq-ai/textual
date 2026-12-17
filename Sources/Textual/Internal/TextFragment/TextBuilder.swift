@@ -96,8 +96,21 @@ extension Text {
       return text
     }
 
-    self = textValues.reduce(Text(verbatim: "")) { partialResult, text in
-      partialResult + text
+    self = Text(concatenating: textValues[...])
+  }
+
+  // SwiftUI resolves a concatenated Text recursively, one level per `+`. Joining runs one after
+  // another nests them as deep as there are runs, and a long highlighted code block has thousands,
+  // which overflows the main thread's 1 MB stack on iOS. Joining halves keeps the depth at log2(n).
+  private init(concatenating texts: ArraySlice<Text>) {
+    switch texts.count {
+    case 0:
+      self = Text(verbatim: "")
+    case 1:
+      self = texts[texts.startIndex]
+    default:
+      let middle = texts.startIndex + texts.count / 2
+      self = Text(concatenating: texts[..<middle]) + Text(concatenating: texts[middle...])
     }
   }
 

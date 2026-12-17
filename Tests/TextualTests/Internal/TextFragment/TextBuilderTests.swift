@@ -8,7 +8,9 @@
   struct TextBuilderTests {
     @Test func renderingManyAttributedRunsDoesNotOverflowStack() {
       let renderer = ImageRenderer(
-        content: TextFragment(Self.attributedStringWithManyRuns(count: 2_500))
+        // Enough to overflow the 8 MB main stack of a Mac when runs nest one per level; an iPhone's
+        // is 1 MB, and overflowed at under 1,900.
+        content: TextFragment(Self.attributedStringWithManyRuns(count: 30_000))
           .frame(width: 320)
           .fixedSize(horizontal: false, vertical: true)
           .coordinateSpace(.textContainer)
